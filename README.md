@@ -1,28 +1,102 @@
 # videoforense
 
-**videoforense** é um fork do [rea-video](https://github.com/JuneYaooo/rea-video), de JuneYaooo (licença Apache-2.0, `LICENSE` e `NOTICE` mantidos). Ele desmonta um vídeo plano a plano: o que foi filmado, gerado por IA ou renderizado em código, como a câmera, a luz, a trilha e as legendas foram feitas, e como refazer. Todo o crédito pela ferramenta é do autor original; o conteúdo original do README segue logo abaixo.
+**videoforense** desmonta um vídeo plano a plano e diz como ele foi feito. Para cada plano (trecho entre dois cortes) ele mede e descreve:
 
-**O que muda neste fork**
+- **como a imagem foi produzida**: filmagem real, vídeo gerado por IA, render 3D, render de código/template, animação 2D, captura de tela, imagem parada em movimento (com a confiança e o "segundo colocado");
+- **cortes e ritmo**, **enquadramento** (tamanho do plano, ângulo, suporte), **câmera** (movimento), **luz**, **gradação de cor**;
+- **áudio** (voz, música, efeitos, batida), **legendas e sobreposições** (stickers, gráficos, títulos);
+- **personagens e cenário** que aparecem;
+- um **plano de refilmagem/refação** para recriar o vídeo.
 
-- **Português do Brasil por padrão**: relatório (`report.md`, `report.html`, `VIDEO.md`, `summary`) e ajuda da CLI saem em PT-BR. `zh` e `en` continuam disponíveis com `--lang zh` / `--lang en` (ou `rea-video prefs lang en`).
-- **Saída 100% em português**: opções que o leitor de imagem responde em chinês ou inglês (tamanho de plano, ângulo, movimento, suporte de câmera, hora do dia, formato, emoção) saem em PT-BR no `summary`, no relatório e no `VIDEO.md`, via `rea_video/locale/pt_from_zh.json` (zh para pt) e `pt.json` (en para pt). Com `--lang pt` e `--vlm`, o modelo também é instruído a escrever as descrições livres em português do Brasil (esquema JSON, códigos e prompts de geração continuam em inglês). `videoforense rerender <pasta>` refaz veredito, resumo e relatórios de uma análise antiga sem decodificar nem chamar modelo.
-- **`videoforense fichas <pasta>`**: uma ficha de imagem por plano, feita pelo [pixelforense](https://github.com/lrdeoliveira/pixelforense) (ferramenta irmã, só de imagem). Para cada plano, pega o quadro-chave que o `decompose` salvou (`shots/<plano>_first.jpg`) e roda `pixelforense meta`, `cores`, `hash` e `ia`; grava `fichas/<plano>.json` e `fichas/indice.json` (plano, tempo, quadro, paleta hex principal, brilho, contraste, temperatura, pHash e sinais de IA da imagem, que são triagem e não prova). O binário vem de `PIXELFORENSE_BIN` ou do PATH; se faltar, o comando diz como instalar (`pip install git+https://github.com/lrdeoliveira/pixelforense`). `--ficha-visual` gera também a ficha visual detalhada (`pixelforense ficha --motor api`) e só roda com `PIXELFORENSE_API_URL` e `PIXELFORENSE_MODEL` definidos (e `PIXELFORENSE_API_KEY`, se o serviço pedir); sem eles pula e avisa. `--quadro last` usa o último quadro de cada plano.
-- **Comando `videoforense`** como alias de `rea-video` (os dois funcionam).
-- A tradução fica isolada em `rea_video/locale/pt.json` (texto em inglês para português), sem renomear pacote nem módulos, para continuar fácil de sincronizar com o upstream. Detalhes em [`CHANGES-FORK.md`](CHANGES-FORK.md).
+A saída é `breakdown.json` (dados), `summary` (resumo no terminal), `report.md`/`report.html` (relatório com quadros) e `VIDEO.md` (formato aberto que agentes leem camada por camada).
 
-**Instalar e usar**
+É um fork do [rea-video](https://github.com/JuneYaooo/rea-video), de JuneYaooo (Apache-2.0; `LICENSE` e `NOTICE` do original mantidos). Todo o crédito pela ferramenta é do autor original; o README dele segue logo abaixo.
 
-```bash
-# precisa de Python >= 3.10 e ffmpeg (macOS: brew install ffmpeg)
-git clone https://github.com/lrdeoliveira/videoforense && cd videoforense
-python3 -m venv .venv && .venv/bin/pip install -e ".[ocr]"   # ".[ocr,asr]" adiciona reconhecimento de fala local
+## Exemplo
 
-.venv/bin/videoforense --help                                   # ajuda em português
-.venv/bin/videoforense decompose meu-video.mp4 -o saida/meu-video   # decupagem (sem --vlm: só medições)
-.venv/bin/videoforense summary saida/meu-video/breakdown.json       # resumo no terminal
+Um vídeo real de domínio público, analisado com `videoforense decompose docs/exemplo/video.mp4 --vlm --lang pt`:
+
+[Ver o vídeo (MP4, 10,8 s)](docs/exemplo/video.mp4)
+
+![Storyboard dos 4 planos: gramado com bonecos de tackle, duas torcedoras diante de um painel, bola de futebol americano num suporte, menino entrevistado](docs/exemplo/storyboard.jpg)
+
+Vídeo: reportagem da Voice of America, domínio público, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Times_Square_Becomes_Football_Street_Fair.webm); recorte de 10,8 s. Detalhes em [`docs/exemplo/CREDITO.md`](docs/exemplo/CREDITO.md).
+
+| | |
+|---|---|
+| Arquivo | 10,81 s, 640 x 360 (16:9), 29,97 fps, H.264 + áudio AAC mono; encoder `Lavf` (arquivo reencodado, sem data de criação nem rótulo AIGC/C2PA nos metadados) |
+| Planos e ritmo | 4 planos, 16,6 cortes por minuto, plano médio de 2,7 s, 0 jump cuts |
+| Veredito | **filmagem real nos 4 planos** (confiança 0,70 a 0,92 por plano, 0,74 no geral); 3 planos aparecem como "contestado" porque as ferramentas, só com estatística de pixel, diziam "vídeo gerado por IA" e o leitor de imagem viu filmagem real |
+| Enquadramento | planos detalhe (44%), close (19%) e plano médio fechado (18%); câmera na altura dos olhos; o sujeito é um rosto em 62% do tempo |
+| Câmera | câmera em movimento, na mão (100%) |
+| Luz | frontal, luz natural fria de dia nublado (a medição automática marcou "luz dura"); fundo nítido |
+| Gradação | vívida, alta saturação, contraste normal, geral frio |
+| Áudio | voz de repórter e sons diretos (5 efeitos detectados); sem música; stems separados (original, voz, música) |
+| Sobreposições | marca d'água do canal em todos os planos (logo) e 1 sticker/GIF animado nos primeiros 3,9 s |
+| Personagens | 5 (participante de vermelho, instrutor de preto, duas torcedoras com capacetes, pessoa que chuta, menino entrevistado de gorro azul) |
+| Cenários | 3 (avenida com gramado sintético, painel "TOUCHDOWN", área do "Super Toboggan") |
+| Momentos especiais | 2 (00:01.5 e 00:04.5) com quadros-chave e clipes |
+| Paleta por plano (pixelforense) | 1: `#191717` `#1d382d` `#1b264e` `#534f4f` `#edeae1` · 2: `#121110` `#483d3d` `#847170` `#c4bbbf` `#f9f34d` · 3: `#265748` `#2e634e` `#20463b` `#342626` `#e5f7f7` · 4: `#0f1219` `#253459` `#493a3a` `#3170b4` `#717c94` |
+| Sinais de IA da imagem (pixelforense, por plano) | 10/100 nos 4 quadros, "poucos ou nenhum sinal nos metadados" (triagem, não prova) |
+
+Limite visível no exemplo: a leitura de luz por estatística errou o plano 1 ("ambiente noturno"; o plano é diurno) e o suporte de câmera dos planos 1 a 3 ("tripé") não bate com uma reportagem na mão. A conferência pelos quadros existe para isso.
+
+Trecho do `summary`:
+
+```text
+# 1 0.00- 1.97 live_action (filmagem real) 0.70 (segundo colocado ai_video (vídeo gerado por IA) 0.17) | sobreposições:animated_sticker
+   ← contestado: As ferramentas dizem vídeo gerado por IA, o VLM diz filmagem real; o veredito segue o VLM
+     (as ferramentas só têm estatística de pixel, sem evidência dura): confira os quadros...
+# 2 1.97- 3.97 live_action (filmagem real) 0.92 | sobreposições:animated_sticker,static_graphic
+Edição: 16.6 cortes por minuto, plano médio de 2.7s em filmagem real; 4 montagem(ns) de câmera / locação(ões)
+Personagem E Menino entrevistado | Criança de cerca de 8-10 anos, gorro de lã azul-turquesa com o logo 'XLVIII', faixas pintadas sob os olhos...
 ```
 
-O relatório fica em `saida/meu-video/report.md` e `report.html`. Para um julgamento melhor de cada plano, use `--vlm` com um modelo de visão configurado (veja a documentação abaixo e em `docs/`). Para manter a tradução em dia: `python3 scripts/extract_i18n.py` mostra o que falta e `python3 scripts/check_i18n_pt.py` valida a tabela.
+Arquivos completos em [`docs/exemplo/`](docs/exemplo): [`summary.txt`](docs/exemplo/summary.txt) e [`fichas-indice.json`](docs/exemplo/fichas-indice.json) (o `report.md` completo tem 49 KB e fica de fora).
+
+## Instalar
+
+Precisa de Python 3.10+ e ffmpeg (macOS: `brew install ffmpeg`).
+
+```bash
+git clone https://github.com/lrdeoliveira/videoforense && cd videoforense
+python3 -m venv .venv && .venv/bin/pip install -e ".[ocr]"   # ".[ocr,asr]" adiciona reconhecimento de fala local
+.venv/bin/videoforense --help
+```
+
+## Uso rápido
+
+```bash
+videoforense decompose meu-video.mp4 -o saida/meu-video --lang pt     # só medições (rápido, sem modelo)
+videoforense decompose meu-video.mp4 -o saida/meu-video --vlm         # com leitura dos quadros (recomendado)
+videoforense summary saida/meu-video/breakdown.json                   # resumo no terminal
+videoforense rerender saida/meu-video --lang pt                       # refaz veredito e relatórios sem decodificar nem chamar modelo
+videoforense fichas saida/meu-video                                   # uma ficha de imagem por plano (pixelforense)
+videoforense review saida/meu-video                                   # agente olha os quadros...
+videoforense apply-review saida/meu-video --by <nome>                 # ...e a resposta entra no veredito
+```
+
+O relatório fica em `saida/meu-video/report.md` e `report.html`.
+
+**Como ligar a leitura de quadros (`--vlm`).** Sem ela, só valem as medições de pixel, que erram em filmagem real de noite, macro e telas. Três caminhos:
+
+- um agente de linha de comando instalado na sua máquina lê os quadros pelo seu próprio login, sem chave de API: `REA_VLM_READER=<nome do CLI>` (valores aceitos em `rea_video/vlm.py`; detalhes em `rea_video/claude_reader.py`);
+- um endpoint de modelo com visão, compatível com a API de chat: `REA_VLM_BASE_URL`, `REA_VLM_API_KEY` e `REA_VLM_MODEL`;
+- o agente que está rodando a ferramenta olha os quadros com `review` e devolve com `apply-review`.
+
+## O que muda em relação ao rea-video
+
+- **Português do Brasil por padrão**: relatório, `summary` e ajuda da CLI saem em PT-BR; `zh` e `en` seguem com `--lang`. Opções que o leitor responde em chinês ou inglês (tamanho de plano, ângulo, movimento, hora do dia, emoção) também saem em português. A tradução fica isolada em `rea_video/locale/pt.json` e `pt_from_zh.json`, sem renomear pacote nem módulos.
+- **Quando só há estatística de pixel, quem viu os quadros decide.** Se o leitor de imagem vê filmagem real com confiança de pelo menos 60% e as ferramentas só têm estatística de pixel (sem rótulo AIGC/C2PA, sem gerador nos metadados, sem cadência de quadros medida), o veredito segue o leitor e as ferramentas viram "segundo colocado"; o plano continua marcado como "contestado" para revisão. Com evidência dura, o comportamento original continua. Antes, filmagem real saía como "render 3D" ou "render de código".
+- **`videoforense fichas <pasta>`**: uma ficha por plano feita pelo [pixelforense](https://github.com/lrdeoliveira/pixelforense) (paleta hex, brilho, contraste, temperatura, pHash, sinais de IA da imagem). `--ficha-visual` e `--quadro last` são opcionais. O binário vem de `PIXELFORENSE_BIN` ou do PATH.
+- **`videoforense rerender <pasta>`**: refaz análises antigas com as regras atuais, sem modelo.
+- **Comando `videoforense`** como alias de `rea-video` (os dois funcionam).
+
+Lista completa e instruções de sincronização com o upstream em [`CHANGES-FORK.md`](CHANGES-FORK.md). Para manter a tradução em dia: `python3 scripts/extract_i18n.py` e `python3 scripts/check_i18n_pt.py`.
+
+**Ferramenta irmã:** [pixelforense](https://github.com/lrdeoliveira/pixelforense) faz a engenharia reversa de **uma imagem** (metadados, paleta, hashes, sinais de IA); o videoforense usa o pixelforense nos quadros-chave dos planos.
+
+**Crédito e licença:** ferramenta original de JuneYaooo ([rea-video](https://github.com/JuneYaooo/rea-video)), Apache-2.0; as mudanças deste fork estão sob a mesma licença (`LICENSE`, `NOTICE` e [`CHANGES-FORK.md`](CHANGES-FORK.md)).
 
 ---
 

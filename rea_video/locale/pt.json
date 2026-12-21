@@ -2006,5 +2006,6 @@
  "—": "—",
  "“{t}”.": "“{t}”.",
  "≤{n} reference images": "≤{n} imagens de referência",
- "≤{s:g} s per call": "≤{s:g} s por chamada"
+ "≤{s:g} s per call": "≤{s:g} s por chamada",
+ "the VLM (the tools hold only pixel statistics, no hard evidence)": "o VLM (as ferramentas só têm estatística de pixel, sem evidência dura)"
 }

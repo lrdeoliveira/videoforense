@@ -1,0 +1,131 @@
+{
+  "origem": "video.mp4",
+  "quadro": "first",
+  "ferramenta": "pixelforense",
+  "planos": [
+    {
+      "plano": 1,
+      "id": "shot_001",
+      "inicio": 0.0,
+      "fim": 1.969,
+      "tempo": "0.00-1.97s",
+      "rotulo": "live_action",
+      "quadro": "shots/shot_001_first.jpg",
+      "dimensoes": [
+        640,
+        360
+      ],
+      "paleta_hex": [
+        "#191717",
+        "#1d382d",
+        "#1b264e",
+        "#534f4f",
+        "#edeae1"
+      ],
+      "brilho": 0.286,
+      "contraste": 0.267,
+      "temperatura": {
+        "kelvin": 7222,
+        "rotulo": "fria"
+      },
+      "phash": "998cb2b23666d25d",
+      "ia": {
+        "pontuacao": 10,
+        "nivel": "poucos ou nenhum sinal nos metadados"
+      }
+    },
+    {
+      "plano": 2,
+      "id": "shot_002",
+      "inicio": 1.969,
+      "fim": 3.971,
+      "tempo": "1.97-3.97s",
+      "rotulo": "live_action",
+      "quadro": "shots/shot_002_first.jpg",
+      "dimensoes": [
+        640,
+        360
+      ],
+      "paleta_hex": [
+        "#121110",
+        "#483d3d",
+        "#847170",
+        "#c4bbbf",
+        "#f9f34d"
+      ],
+      "brilho": 0.298,
+      "contraste": 0.269,
+      "temperatura": {
+        "kelvin": 5060,
+        "rotulo": "neutra"
+      },
+      "phash": "c7bc87986633ce44",
+      "ia": {
+        "pontuacao": 10,
+        "nivel": "poucos ou nenhum sinal nos metadados"
+      }
+    },
+    {
+      "plano": 3,
+      "id": "shot_003",
+      "inicio": 3.971,
+      "fim": 6.073,
+      "tempo": "3.97-6.07s",
+      "rotulo": "live_action",
+      "quadro": "shots/shot_003_first.jpg",
+      "dimensoes": [
+        640,
+        360
+      ],
+      "paleta_hex": [
+        "#265748",
+        "#2e634e",
+        "#20463b",
+        "#342626",
+        "#e5f7f7"
+      ],
+      "brilho": 0.323,
+      "contraste": 0.181,
+      "temperatura": {
+        "kelvin": 8045,
+        "rotulo": "fria"
+      },
+      "phash": "ad19e62666a619e6",
+      "ia": {
+        "pontuacao": 10,
+        "nivel": "poucos ou nenhum sinal nos metadados"
+      }
+    },
+    {
+      "plano": 4,
+      "id": "shot_004",
+      "inicio": 6.073,
+      "fim": 10.811,
+      "tempo": "6.07-10.81s",
+      "rotulo": "live_action",
+      "quadro": "shots/shot_004_first.jpg",
+      "dimensoes": [
+        640,
+        360
+      ],
+      "paleta_hex": [
+        "#0f1219",
+        "#253459",
+        "#493a3a",
+        "#3170b4",
+        "#717c94"
+      ],
+      "brilho": 0.234,
+      "contraste": 0.214,
+      "temperatura": {
+        "kelvin": 12163,
+        "rotulo": "fria"
+      },
+      "phash": "93879ca5da4d0b9a",
+      "ia": {
+        "pontuacao": 10,
+        "nivel": "poucos ou nenhum sinal nos metadados"
+      }
+    }
+  ]
+}

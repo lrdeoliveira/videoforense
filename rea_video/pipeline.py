@@ -15,7 +15,7 @@ from . import SCHEMA, __version__
 from .assets import detect_embedded, material_summary
 from .audio import analyze_audio, merge_audio_with_vlm, speaks_in
 from .sound_source import MUSIC_ZH, classify_sound_sources, per_clip_audio
-from .classify import FILM_HINT_ZH, LABEL_ZH, OVERLAY_KIND_ZH, RULES, UNMEASURED, decide, deterministic, drop_scene_text, fuse, group_of, image_source_guess, overlay_layers, top, verdict_text, video_context
+from .classify import FILM_HINT_ZH, LABEL_ZH, OVERLAY_KIND_ZH, RULES, UNMEASURED, decide, deterministic, drop_scene_text, fuse, group_of, _norm, image_source_guess, overlay_layers, top, verdict_text, video_context
 from .features import collect_all_samples, collect_samples, crop_box, intersect_box, photo_letterbox, shot_features
 from .media import cut_clip, extract_frame, extract_frames, require_tools, video_info
 from .overlay import ocr_frames, persistent_template, shot_ocr_frames, shot_ocr_items, static_overlays, summarize_text
@@ -842,6 +842,7 @@ def visual_opinion(rec: dict) -> dict | None:
 
 
 AI_LIVE_AXIS = ("ai_video", "live_action", "avatar")
+VLM_LEAD_MIN = 0.6  # FORK: minimum share of "filmed" an image reader needs to lead over pixel-only tools
 
 
 MUSIC_STEM_SILENT_DB = -50.0  # accompaniment stem this quiet holds no music (eval case dual_role: -60 dB; quiet BGM in eval daihuo: -33 dB)
@@ -886,6 +887,32 @@ def _hard_ai_live_evidence(d: str, facts: dict, vctx: dict, prov: dict | None) -
     if d in ("ai_video", "avatar"):
         return facts.get("pulldown") != "interpolated" and not bool((prov or {}).get("platform_aigc") and not ((prov or {}).get("hints") or {}).get("generator"))
     return False
+
+
+def _vlm_sees_filmed(rec: dict, vprobs: dict | None, prov: dict | None) -> bool:
+    """FORK: when the tools hold only pixel statistics, whoever looked at the frames decides.
+    True when an image reader (VLM / agent review) puts the filmed group first with share >= VLM_LEAD_MIN, the tools
+    disagree on the group, and the tools have no hard evidence: no AIGC / C2PA label or generator tag in the metadata, no measured duplicate-frame cadence
+    behind an "AI video" call.
+    Pixel statistics alone (texture of a night skyline, a macro keyboard, a screen filmed in a room) misread real
+    footage as 3D / code render / AI; the tools stay as runner-up and the shot is still flagged "disputed"."""
+    if not vprobs or sum(vprobs.values()) <= 0:
+        return False
+    tot = sum(vprobs.values())
+    if _top_group(vprobs) != "live_action" or sum(p for k, p in vprobs.items() if group_of(k) == "live_action") / tot < VLM_LEAD_MIN:
+        return False
+    d = top(rec["deterministic"]["probs"])[0]
+    if group_of(d) == "live_action":
+        return False
+    facts = rec["deterministic"]["facts"]
+    p = prov or {}
+    if (p.get("aigc") or {}).get("label") or p.get("platform_aigc") or (p.get("hints") or {}).get("generator"):
+        return False
+    # measured duplicate-frame cadence (pulldown) behind an "AI video" call is hard evidence; the "interpolated" flag is
+    # only a sharpness rhythm, which any re-encode leaves (see classify.deterministic), so it does not count
+    if facts.get("pulldown") and facts.get("pulldown") != "interpolated" and d in ("ai_video", "avatar"):
+        return False
+    return True  # what is left is pixel statistics (texture, colours, noise, sharpness rhythm)
 
 
 def _vlm_gate(rec: dict, vprobs: dict | None, vctx: dict, prov: dict | None = None) -> dict | None:
@@ -1064,6 +1091,13 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
         seen = visual_opinion(rec) or {}
         vprobs = _vlm_gate(rec, seen.get("label_probs"), vctx, prov=prov)
         probs = fuse(rec["deterministic"]["probs"], vprobs, fam, majority=_majority(rec))
+        lead = _vlm_sees_filmed(rec, seen.get("label_probs"), prov) and not (rec.get("user") or {}).get("label")
+        if lead:
+            # FORK: the reader that saw the frames leads (75%), the tools' pixel statistics are the runner-up (25%)
+            vn = _norm({k: float(seen["label_probs"].get(k, 0.0)) for k in LABEL_ZH})
+            dn = _norm({k: float(rec["deterministic"]["probs"].get(k, 0.0)) for k in LABEL_ZH})
+            probs = _norm({k: 0.75 * vn[k] + 0.25 * dn[k] for k in LABEL_ZH})
+            vprobs = vprobs or seen.get("label_probs")
         # group-first decision only when an image reader voted: the tools' avatar score is a slice of their AI score,
         # so adding the two would outvote live action on tool-only runs (eval/koubo night street 0.51 -> 0.33)
         label, conf = decide(probs) if vprobs else top(probs)
@@ -1107,6 +1141,8 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
             # the tools and the VLM disagree on whether the picture was filmed: the VLM is sometimes confidently wrong
             # (it has invented "garbled clock digits" on live footage), so ask for a look at its evidence
             follow = "VLM" if group_of(label) == group_of(_top_group_label(vt)) else T("工具", "the tools")
+            if lead:  # FORK: the tools hold only pixel statistics here, so the reader that saw the frames decided
+                follow = T("VLM（工具只有像素统计，没有硬证据）", "the VLM (the tools hold only pixel statistics, no hard evidence)")
             rec["base"]["disputed"] = T("工具判{d}、VLM 判{v}，结论跟了{f}：请对照截图核实 VLM 的证据是否真的看得见",
                                         "Tools say {d}, the VLM says {v}; the verdict follows {f}: check the frames to see whether the VLM's evidence is really visible",
                                         d=LABEL_ZH[dt], v=LABEL_ZH[_top_group_label(vt)], f=follow)

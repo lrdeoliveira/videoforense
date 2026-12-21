@@ -39,6 +39,14 @@ Português do Brasil (`pt`) virou o idioma padrão do relatório e da CLI, mante
 - `pyproject.toml`: alias `videoforense` em `[project.scripts]` e `locale/*.json` como package-data.
 - `README.md`, `i18n/README_pt.md`: seção em PT-BR no topo.
 
+### Quando só há estatística de pixel, quem viu os quadros decide
+
+- Problema medido em 12 vídeos de banco (todos filmagem real): quando as ferramentas e o VLM divergiam, o veredito seguia as ferramentas mesmo sem evidência dura, e filmagem real saía como "render 3D", "render de código / template" ou "vídeo gerado por IA".
+- `rea_video/pipeline.py`: nova `_vlm_sees_filmed()` (e `VLM_LEAD_MIN = 0.6`), usada em `finalize` logo depois de `fuse`. Se o leitor de imagem (VLM ou revisão de agente) dá ao grupo "filmado" pelo menos 60% e as ferramentas põem outro grupo na frente, e não há evidência dura (rótulo AIGC / C2PA, marca de gerador nos metadados, cadência de quadros duplicados medida atrás de uma chamada "AI video"; o sinal "interpolated" é só ritmo de nitidez e não conta), o veredito é 75% leitor + 25% ferramentas: as ferramentas ficam como segundo colocado. A marca "contestado" continua, com o texto "o veredito segue o VLM (as ferramentas só têm estatística de pixel...)". Correção do usuário (`user.label`) continua mandando. Com evidência dura, nada muda.
+- Limite: se o próprio leitor de imagem erra (um vídeo de cidade à noite em que o VLM respondeu "render 3D"), a regra não corrige; a marca "contestado" só aparece quando os dois discordam sobre filmado ou não.
+- `rea_video/locale/pt.json`: 1 texto novo.
+- `docs/exemplo/`: vídeo de domínio público (Voice of America, ver `CREDITO.md`), storyboard, `summary.txt` e `fichas-indice.json`; o README ganhou a seção Exemplo e foi reescrito.
+
 ## Sincronizar com o upstream
 
 `git fetch upstream && git merge upstream/main`. Textos novos em inglês que chegarem ficam em inglês no relatório em `pt` até serem traduzidos: rode `python3 scripts/extract_i18n.py --dump faltando.json`, traduza e mescle com `--merge`; `scripts/check_i18n_pt.py` confirma.

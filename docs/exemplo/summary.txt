@@ -1,0 +1,38 @@
+video.mp4 | 10.811s 640x360 29.97fps
+Veredito: Produção mista: filmagem real 100% (81% da duração se apoia na conferência visual, sem rótulo AIGC nem evidência de taxa de quadros por trás); sobreposições: sticker animado / GIF, gráficos estáticos (compostas em código / em um editor); material real usado: imagens reais (10.8s); referências a preparar para o remake: referência de logo / marca (4 planos); áudio: voz; embalagem: adesivos / GIFs ×1
+Confiança: 0.741
+VLM: VLM ativo (default @ claude)
+Narrativa: #1 prender a atenção → #2 montar a cena → #3 criar o clima → #4 mostrar evidências
+
+# 1 0.00- 1.97 live_action (filmagem real) 0.70 (segundo colocado ai_video (vídeo gerado por IA) 0.17) | material:material real do usuário | sobreposições:animated_sticker | smooth_move ← pergunta em aberto ① ← contestado: As ferramentas dizem vídeo gerado por IA, o VLM diz filmagem real; o veredito segue o VLM (as ferramentas só têm estatística de pixel, sem evidência dura): confira os quadros para ver se a evidência do VLM está realmente visível | plano inteiro; na altura dos olhos; tripé / suporte fixo; ambiente noturno / pouca luz, sem preenchimento dedicado
+# 2 1.97- 3.97 live_action (filmagem real) 0.92 (segundo colocado film_footage (imagens de filme / TV) 0.12) | material:material real do usuário | sobreposições:animated_sticker,static_graphic | smooth_move | plano médio fechado; na altura dos olhos; tripé / suporte fixo
+# 3 3.97- 6.07 live_action (filmagem real) 0.70 (segundo colocado ai_video (vídeo gerado por IA) 0.13) | material:material real do usuário | sobreposições:- | smooth_move ← pergunta em aberto ① ← contestado: As ferramentas dizem vídeo gerado por IA, o VLM diz filmagem real; o veredito segue o VLM (as ferramentas só têm estatística de pixel, sem evidência dura): confira os quadros para ver se a evidência do VLM está realmente visível | close; levemente plongée; tripé / suporte fixo; luz frontal suave (luz chapada)
+# 4 6.07- 10.81 live_action (filmagem real) 0.70 (segundo colocado ai_video (vídeo gerado por IA) 0.16) | material:material real do usuário | sobreposições:- | smooth_move ← pergunta em aberto ① ← contestado: As ferramentas dizem vídeo gerado por IA, o VLM diz filmagem real; o veredito segue o VLM (as ferramentas só têm estatística de pixel, sem evidência dura): confira os quadros para ver se a evidência do VLM está realmente visível | plano detalhe; na altura dos olhos; câmera na mão por outra pessoa; ambiente noturno / pouca luz, sem preenchimento dedicado
+pergunta em aberto ①: As ferramentas dizem vídeo gerado por IA, o VLM diz filmagem real; o veredito segue o VLM (as ferramentas só têm estatística de pixel, sem evidência dura): confira os quadros para ver se a evidência do VLM está realmente visível
+
+Enquadramento: tamanho do plano plano detalhe 44%, close 19%, plano médio fechado 18%; ângulo de câmera na altura dos olhos; o sujeito é um rosto (tamanho do plano pela altura do rosto)
+Câmera: câmera em movimento (estabilizador (gimbal) / panorâmica na mão) 100%; movimento típico panorâmica / travelling
+Iluminação: ambiente noturno / pouca luz, sem preenchimento dedicado. Luz principal frontal (do lado da câmera; os dois lados do sujeito com brilho quase igual), por cima (luz de teto / poste de rua / fonte alta); razão de iluminação cerca de 1.1:1 (0.2 stops); luz dura (borda de sombra nítida); temperatura de cor fria (luz do dia / LED branco frio); a luz no escuro carrega cor forte: letreiros de neon ou luzes de ambiente RGB; fundo nítido
+Gradação: vívido, alta saturação; alta saturação, contraste normal, pretos normais, frio geral
+Edição: 16.6 cortes por minuto, plano médio de 2.7s em filmagem real; 4 montagem(ns) de câmera / locação(ões); 0 jump cut(s) e 0 punch-in(s) dentro da mesma montagem; inserts (capturas de tela / gravações de tela / cartelas / banco de imagens) ocupam 0%; 33% dos cortes caem em pausas da fala
+Formato: talking head (rosto como sujeito 62%, objetos / mãos como sujeito 38%, câmera na mão 100%); leitores de imagem: vlog (acompanhando)
+
+Personagem A Participante de vermelho | Pessoa de casaco/moletom vermelho com capuz, calça escura e tênis, correndo e se jogando contra o boneco de bloqueio. | planos 1
+Personagem B Instrutor de preto | Homem de jaqueta preta, gorro escuro e calça cáqui, em pé ao lado dos bonecos e orientando o participante. | planos 1
+Personagem C Duas torcedoras | Duas mulheres de casacos pretos, uma de gorro de lã cinza e a outra de cabelo escuro e óculos. Seguram capacetes prateados dos Raiders e sorriem. | planos 2
+Personagem D Pessoa que chuta | Aparecem só as pernas: calça preta e sapato social preto com cadarço. | planos 3
+Personagem E Menino entrevistado | Criança de cerca de 8–10 anos, cabelo castanho, gorro de lã azul-turquesa com o logo 'XLVIII', faixas pintadas sob os olhos, cachecol azul-claro e casaco azul-marinho com o número '48' em branco. | planos 4
+Cena S1 Avenida de Nova York transformada em 'Super Bowl Boulevard', com gramado sintéti dia | Luz natural de dia nublado de inverno, tons frios, gramado verde forte e bonecos azuis e vermelhos | planos 1,3
+Cena S2 Ponto de foto diante de um painel com 'TOUCHDOWN' em letras amarelas sobre uma i dia | Fundo colorido e movimentado, amarelo forte das letras e figuras em roupas escuras | planos 2
+Cena S3 Área do 'Super Toboggan' (escorregador de trenó) no evento, com grades e público dia | Luz difusa, azuis dominantes e fundo com pessoas de colete amarelo | planos 4
+
+Voz: True (0.507) | Música: False | SFX: 5 | sincronizado com a batida: False
+Fontes de som: Tipo de vídeo: filmagem real (som direto + música adicionada na pós) → voz: gravação humana; SFX: som direto
+Stems: stems/original.wav (original) stems/vocals.wav (voz) stems/music.wav (música)
+
+Empacotamento: Adesivos / GIFs: sticker animado / GIF ×1
+Empacotamento: 1 camadas persistentes (inalteradas entre cortes: aplique cada uma uma vez para todo o seu trecho, não por plano): sticker animado / GIF 0.1–3.9s
+Arquivos de empacotamento: packaging/timeline.json
+
+Momentos especiais: M1 00:01.5 clímax Torcedor de casaco vermelho e capuz sai de trás do boneco az; M2 00:04.5 clímax A bola Wilson some do suporte de um quadro para o outro, num
+(quadros-chave e clipes em moments/, veja video/moments.md)
