@@ -37,7 +37,7 @@ VAD_SHA256 = "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
 MAX_SENTENCE_S = 6.0  # a longer stretch is shown sentence by sentence
 MAX_LINE_S = 12.0  # a stretch of speech longer than this is split, so one line stays one subtitle-sized thought
 LANGS = ("zh", "en", "ja", "ko", "yue")
-# --asr-lang bn: a streaming zipformer converted from Vosk's small Bengali model (alphacep/vosk-model-small-streaming-bn)
+# --asr-lang bn: a streaming zipformer converted from Vosk's small streaming Bengali model (by alphacep)
 BN_MODEL_DIR = "sherpa-onnx-streaming-zipformer-bn-vosk-2026-02-09"
 BN_ARCHIVE_SHA256 = "1bc89d81ee33ba7ddef8454736aeeb55e3cc1593274272485c6da342202b4b18"
 BN_MODEL_FILES = ("encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt")

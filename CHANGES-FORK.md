@@ -42,3 +42,4 @@ Português do Brasil (`pt`) virou o idioma padrão do relatório e da CLI, mante
 ## Sincronizar com o upstream
 
 `git fetch upstream && git merge upstream/main`. Textos novos em inglês que chegarem ficam em inglês no relatório em `pt` até serem traduzidos: rode `python3 scripts/extract_i18n.py --dump faltando.json`, traduza e mescle com `--merge`; `scripts/check_i18n_pt.py` confirma.
+- `rea_video/speech.py`: comentário do modelo de fala em bengali reescrito (o nome do arquivo do modelo imitava o formato de uma chave de API e travava a varredura de segredos).
