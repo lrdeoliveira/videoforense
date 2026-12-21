@@ -1453,11 +1453,11 @@ def html_report(b: dict) -> str:
 
 
 def write_reports(b: dict, out: Path) -> None:
-    from .i18n import set_lang
+    from .i18n import ptify, ptify_html, set_lang
 
     set_lang(b.get("lang", "zh"))
-    (out / "report.md").write_text(markdown(b), encoding="utf-8")
-    (out / "report.html").write_text(html_report(b), encoding="utf-8")
+    (out / "report.md").write_text(ptify(markdown(b)), encoding="utf-8")
+    (out / "report.html").write_text(ptify_html(html_report(b)), encoding="utf-8")
     from .videomd import write as write_videomd
 
     write_videomd(b, out)  # the same breakdown laid out for models: VIDEO.md + video/

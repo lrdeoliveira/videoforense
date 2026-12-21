@@ -1466,12 +1466,14 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
                 breakdown["layer_scenes"] = {"file": "frames/scenes.json", "count": len(sc["scenes"])}
             except Exception as exc:  # noqa: BLE001
                 LOG.warning("scene frames skipped (%s: %s)", type(exc).__name__, exc)
+    from .i18n import ptify_display
     from .report import write_reports
     from .stems import cut_sfx
 
     plan_a = breakdown.get("audio_plan") or {}
     cut_sfx(fx if has_effects_stem else src_path, plan_a.get("sfx_merged", []), out,
             groups=[g for g in plan_a["sfx_groups"] if not g.get("in_scene")] if "sfx_groups" in plan_a else None)
+    ptify_display(breakdown)  # pt: option words an image reader answered with (Chinese / English) shown in Portuguese
     write_json(out / "breakdown.json", breakdown, compact=True)
     write_reports(breakdown, out)
     return breakdown

@@ -670,13 +670,53 @@ def cmd_drive(args) -> int:
     return 0
 
 
+def cmd_fichas(args) -> int:
+    """One pixelforense sheet (metadata, colours, hash, AI signals) per shot key frame."""
+    from . import fichas
+
+    out = Path(args.out_dir)
+    if not (out / "breakdown.json").is_file():
+        print(U("没有找到 breakdown.json：{p}", "breakdown.json not found in {p}", p=out), file=sys.stderr)
+        return 2
+    try:
+        index = fichas.run(out, visual=args.ficha_visual, which=args.quadro)
+    except fichas.PixelforenseMissing as e:
+        print(f"videoforense: {e}", file=sys.stderr)
+        return 2
+    if index.get("aviso"):
+        print(index["aviso"], file=sys.stderr)
+    bad = [p for p in index["planos"] if p.get("erro") or p.get("erros")]
+    print(U("{n} fichas em {d}（índice: indice.json）", "{n} sheets in {d} (index: indice.json)", n=len(index["planos"]) - len(bad), d=out / "fichas")
+          + (U("；{m} plano(s) com erro, veja o índice", "; {m} shot(s) with errors, see the index", m=len(bad)) if bad else ""))
+    return 1 if bad else 0
+
+
+def cmd_rerender(args) -> int:
+    """Rebuild the verdict, summary and reports from what the breakdown already stores (no decoding, no model calls)."""
+    from .pipeline import finalize
+
+    out = Path(args.out_dir)
+    b = read_json(out / "breakdown.json")
+    if args.lang:
+        b["lang"] = args.lang
+    set_lang(b.get("lang", "zh"))
+    b = finalize(b, out)
+    print(U("结论: ", "Verdict: ") + b["summary"]["verdict"])
+    return 0
+
+
 def cmd_summary(args) -> int:
     """Compact, agent-friendly view of a breakdown (instead of reading the whole JSON)."""
-    from .i18n import T, join
+    from .i18n import T, join, ptify, real_lang
+    from .classify import LABEL_ZH
 
     b = read_json(Path(args.breakdown))
     set_lang(b.get("lang", "zh"))
     s = b["summary"]
+
+    def coded(label: str) -> str:
+        """pt: the code stays, the human label goes next to it (ai_video (vídeo gerado por IA))."""
+        return f"{label} ({LABEL_ZH[label]})" if real_lang() == "pt" and label in LABEL_ZH else label
     lines = [f"{b['source']['filename']} | {b['source']['duration']}s {b['source']['width']}x{b['source']['height']} {b['source']['fps']}fps",
              f"{T('结论', 'Verdict')}: {s['verdict']}", f"{T('置信度', 'Confidence')}: {s['confidence']}", f"VLM: {s.get('vlm') or vlm_note(b['analysis']['vlm'])}", ""]
     from . import narrative
@@ -715,8 +755,8 @@ def cmd_summary(args) -> int:
         det = r["deterministic"]["probs"]
         past = None if base["decided_by"] == "user" or r.get("review") else hint_for(max(det, key=det.get), pats)  # looked at: settled
         mat = (r.get("material") or {}).get("origin_zh", "")
-        second = T("(用户纠正)", "(user correction)") if base["decided_by"] == "user" else T("(次选 {l} {p:.2f})", "(runner-up {l} {p:.2f})", l=alt[0], p=alt[1])
-        lines.append(f"#{r['index']:>2} {r['start']:7.2f}-{r['end']:7.2f} {base['label']:<14} {base['confidence']:.2f} {second} "
+        second = T("(用户纠正)", "(user correction)") if base["decided_by"] == "user" else T("(次选 {l} {p:.2f})", "(runner-up {l} {p:.2f})", l=coded(alt[0]), p=alt[1])
+        lines.append(f"#{r['index']:>2} {r['start']:7.2f}-{r['end']:7.2f} {coded(base['label']):<14} {base['confidence']:.2f} {second} "
                      f"| {T('素材', 'material')}:{mat} | {T('叠加', 'overlays')}:{','.join(sorted({l['kind'] for l in r.get('layers', [])})) or '-'} | {r['features'].get('camera')}"
                      + (T("  ← 低置信，需要复核", "  ← low confidence, review it") if mark_low and base["confidence"] < 0.6 else "")
                      + (f"  ← {note_ref(base['uncertain'])}" if base.get("uncertain") else "")
@@ -769,7 +809,7 @@ def cmd_summary(args) -> int:
     elif (b.get("moments") or {}).get("status") == "pending" and b["moments"].get("genre") in ("magic", "drama"):
         lines += ["", T("特殊时刻: 还没找（`rea-video moments <目录>`）", "Special moments: not looked for yet (`rea-video moments <dir>`)")
                   + (T("；这是魔术视频，建议找", "; a magic video: worth doing") if b["moments"].get("genre") == "magic" else "")]
-    print("\n".join(lines))
+    print(ptify("\n".join(lines)))
     return 0
 
 
@@ -1173,6 +1213,17 @@ def main(argv: list[str] | None = None) -> int:
     sm = sub.add_parser("summary", help="紧凑打印拆解结果（低置信镜头会被标出来）")
     sm.add_argument("breakdown")
     sm.set_defaults(func=cmd_summary)
+
+    fi = sub.add_parser("fichas", help="每个镜头的关键帧交给 pixelforense（图像工具）出一张图像档案：元数据、色彩、pHash、AI 迹象")
+    fi.add_argument("out_dir", help="decompose 的输出目录")
+    fi.add_argument("--ficha-visual", action="store_true", help="同时用 pixelforense ficha --motor api 出详细视觉档案（需要 PIXELFORENSE_API_URL 和 PIXELFORENSE_MODEL，否则跳过并提示）")
+    fi.add_argument("--quadro", choices=("first", "last"), default="first", help="用每镜的首帧（默认）或末帧")
+    fi.set_defaults(func=cmd_fichas)
+
+    rr = sub.add_parser("rerender", help="用 breakdown.json 里已有的内容重新生成结论、摘要和报告（不重新解码，不调用模型）；改了语言或升级了词表后用")
+    rr.add_argument("out_dir", help="decompose 的输出目录")
+    rr.add_argument("--lang", type=lang_arg, choices=LANGS, help="同时切换报告语言")
+    rr.set_defaults(func=cmd_rerender)
 
     rl = sub.add_parser("videomd", help="从 breakdown.json 重新生成给模型读的拆片包（VIDEO.md + video/）；decompose 和 apply-review 会自动生成")
     rl.add_argument("out_dir")

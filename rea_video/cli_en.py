@@ -116,6 +116,13 @@ HELP = {
     "drive.join": "put generated segments (default drive/results.json) back and write remake/mine.json",
 
     "summary": "print a compact breakdown (low-confidence shots are flagged)",
+    "fichas": "send each shot's key frame to pixelforense (the image tool) for an image sheet: metadata, colours, pHash, AI signals",
+    "fichas.out_dir": _OUT_DIR,
+    "rerender.out_dir": _OUT_DIR,
+    "fichas.ficha_visual": "also write the detailed visual sheet with pixelforense ficha --motor api (needs PIXELFORENSE_API_URL and PIXELFORENSE_MODEL; skipped with a notice otherwise)",
+    "fichas.quadro": "use each shot's first frame (default) or last frame",
+    "rerender": "rebuild the verdict, summary and reports from what breakdown.json already stores (no decoding, no model calls); use after changing the language or upgrading the vocabulary",
+    "rerender.lang": "also switch the report language",
     "videomd": "regenerate the model-readable package (VIDEO.md + video/) from breakdown.json; decompose and apply-review do this automatically",
     "videomd.check": "only validate the directory against the VIDEO.md spec (https://github.com/videomd/videomd), without rewriting",
     "clean-paths": "remove local paths from older packages so they can be shared; reports only unless --apply is given",

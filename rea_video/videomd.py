@@ -22,7 +22,7 @@ import yaml
 from .readings import shot_description
 from . import entities, narrative, performance
 from .classify import LABEL_ZH, mix_text
-from .i18n import T, join
+from .i18n import T, join, pt_zh_text
 
 FORMAT = "videomd"
 VERSION = 1
@@ -505,6 +505,7 @@ def write(b: dict, out: Path) -> Path:
     files: list[tuple[str, str, str, int]] = []
 
     def put(rel: str, text: str, title: str, when: str) -> None:
+        text = pt_zh_text(text)
         (out / rel).write_text(text, encoding="utf-8")
         files.append((rel, title, when, tokens(text)))
 
@@ -531,7 +532,7 @@ def write(b: dict, out: Path) -> Path:
     stickers = (b.get("packaging") or {}).get("stickers") or []
     shot_tokens = 0
     for r in b["shots"]:
-        text = _shot_file(r, scene=scene_of.get(r["index"]), stickers=stickers)
+        text = pt_zh_text(_shot_file(r, scene=scene_of.get(r["index"]), stickers=stickers))
         (d / "shots" / f"{_shot_name(r['index'])}.md").write_text(text, encoding="utf-8")
         shot_tokens += tokens(text)
     files.append((f"{DIR}/shots/*.md", T("逐镜细节，token 是每个文件的平均值", "Per-shot detail, tokens per file on average"),
@@ -556,7 +557,7 @@ def write(b: dict, out: Path) -> Path:
             files.append((rel, what, when, 0))
     entry = out / ENTRY
     card = _card(b, scenes=len(scenes), transcript=transcript_rel)
-    entry.write_text(_front(card, _overview(b, files)), encoding="utf-8")
+    entry.write_text(pt_zh_text(_front(card, _overview(b, files))), encoding="utf-8")
     import subprocess
     import sys
 

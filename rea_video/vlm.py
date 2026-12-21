@@ -669,8 +669,12 @@ def _text(v) -> str:
 
 def prompt_lang_note() -> str:
     """Appended to SHOT_PROMPT / WHOLE_PROMPT: free-text answers follow the report language (enum values stay as given)."""
-    from .i18n import lang
+    from .i18n import lang, real_lang
 
+    if real_lang() == "pt":
+        return ("\n\nWrite every free-text value (evidence, description, style, summary, copy, aspects answers, character and scene looks) in "
+                "Brazilian Portuguese (pt-BR). Keep the JSON schema, the keys and every enum value exactly as listed (codes stay in English). "
+                "`image_prompt`, `video_prompt` and `video_prompt_en` stay in English because they feed generation models.")
     if lang() == "en":
         return ("\n\nWrite every free-text value (evidence, description, style, summary, copy, prompts, aspects answers) in English. "
                 "Keep enum values exactly as listed. `image_prompt` and `video_prompt` in English; `video_prompt_en` may repeat it.")

@@ -103,6 +103,95 @@ def _to_pt(en: str) -> str:
     return en
 
 
+# ---------------------------------------------------------------- zh -> pt (values an image reader answered with the Chinese option words)
+_PT_ZH_FILE = Path(__file__).with_name("locale") / "pt_from_zh.json"
+_CJK = re.compile(r"[\u3400-\u9fff]")
+_ZH_PUNCT = {"；": "; ", "，": ", ", "、": ", ", "（": " (", "）": ")", "：": ": ", "。": ". "}
+
+
+@functools.lru_cache(maxsize=1)
+def _pt_zh() -> tuple[dict, "re.Pattern | None"]:
+    try:
+        table = json.loads(_PT_ZH_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}, None
+    keys = sorted(table, key=len, reverse=True)  # longest first: "略俯拍" before "俯拍"
+    return table, (re.compile("|".join(re.escape(k) for k in keys)) if keys else None)
+
+
+def has_cjk(text: str) -> bool:
+    return bool(_CJK.search(text or ""))
+
+
+def pt_zh(text: str) -> str:
+    """Chinese text (an enum word or a short phrase an image reader answered with) -> pt-BR through locale/pt_from_zh.json.
+    Unknown ideograms are left as they are (scripts/check_i18n_pt.py --breakdown reports them)."""
+    if not text or not _CJK.search(text):
+        return text
+    table, rx = _pt_zh()
+    if text in table:
+        return table[text]
+    out = rx.sub(lambda m: table[m[0]], text) if rx else text
+    for k, v in _ZH_PUNCT.items():
+        out = out.replace(k, v)
+    return re.sub(r" {2,}", " ", out).replace(" )", ")").replace("( ", "(").strip()
+
+
+def pt_zh_text(text: str) -> str:
+    """pt only: Chinese option words -> pt-BR, English left alone (for files that carry prompts for generation models)."""
+    return pt_zh(text) if _lang.get() == "pt" and isinstance(text, str) else text
+
+
+def ptify(text):
+    """pt only: a final pass over a text that reaches the reader, translating Chinese option words (pt_from_zh.json)
+    and the English cinema vocabulary an image reader may have answered with. Any other language: unchanged."""
+    if _lang.get() != "pt" or not isinstance(text, str) or not text:
+        return text
+    if _CJK.search(text):
+        text = pt_zh(text)
+    from .aspects.vocab import pt_words
+
+    return pt_words(text)
+
+
+def ptify_html(doc: str) -> str:
+    """ptify() on the text between tags only (never on attributes, scripts or styles)."""
+    if _lang.get() != "pt":
+        return doc
+    return re.sub(r">([^<>]+)<", lambda m: ">" + ptify(m[1]) + "<", doc)
+
+
+def ptify_tree(obj):
+    """ptify() every string inside obj, in place (dicts and lists); returns obj."""
+    if _lang.get() != "pt":
+        return obj
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            obj[k] = ptify(v) if isinstance(v, str) else ptify_tree(v)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            obj[i] = ptify(v) if isinstance(v, str) else ptify_tree(v)
+    return obj
+
+
+def ptify_display(b: dict) -> dict:
+    """pt only: the parts of a breakdown that are shown to the reader (not the model answers kept for re-reading, not
+    the prompts for generation models). Safe to repeat."""
+    if _lang.get() != "pt":
+        return b
+    for key in ("summary", "aspects", "shooting_plan"):
+        if b.get(key):
+            ptify_tree(b[key])
+    for r in b.get("shots", []):
+        for v in (r.get("aspects") or {}).values():
+            if isinstance(v, dict) and v.get("result"):
+                ptify_tree(v["result"])
+        shoot = (r.get("replication") or {}).get("shoot")
+        if shoot:
+            ptify_tree(shoot)
+    return b
+
+
 def to_pt(en: str) -> str:
     """English text -> pt-BR through locale/pt.json (the English text itself when there is no entry)."""
     return _to_pt(en)

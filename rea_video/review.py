@@ -201,7 +201,10 @@ def build_tasks(breakdown: dict, out_dir: str) -> tuple[dict, dict]:
         if "aspects" in s:
             s["aspects"] = _strip_glosses(s["aspects"])
     instructions = INSTRUCTIONS.replace("<PROMPT_LANG>", "英文" if breakdown.get("lang") in ("en", "pt") else "中文")
-    if breakdown.get("lang") in ("en", "pt"):
+    if breakdown.get("lang") == "pt":
+        instructions += ("\n\n报告语言是巴西葡萄牙语：evidence、description 和其他自由文本都用巴西葡萄牙语（pt-BR）写；"
+                         "JSON 字段名和枚举值保持原样；image_prompt、video_prompt 和 video_prompt_en 仍用英文（它们喂给生成模型）。")
+    elif breakdown.get("lang") in ("en", "pt"):
         instructions += "\n\n报告语言是英文：evidence、description、image_prompt、video_prompt 和其他自由文本都用英文写（video_prompt_en 可以和 video_prompt 相同）。"
     # run from the package directory: `tiles .` finds the video, so this file carries no local path
     tasks = {"instructions": instructions, "video": Path(str(video)).name, "storyboard": "storyboard.jpg",

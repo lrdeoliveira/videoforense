@@ -8,10 +8,26 @@ Português do Brasil (`pt`) virou o idioma padrão do relatório e da CLI, mante
 
 ### Arquivos novos
 
-- `rea_video/locale/pt.json`: tabela inglês para PT-BR (1996 textos).
+- `rea_video/locale/pt.json`: tabela inglês para PT-BR (2008 textos).
 - `scripts/extract_i18n.py`: extrai por AST os textos em inglês (`T`, `U`, `LangDict(en=...)`, `en=`/`*_en`, pares `(zh, en)`, `HELP`, `PREF_KEYS_EN`...); mostra o que falta, mescla traduções e poda chaves velhas.
 - `scripts/check_i18n_pt.py`: valida a tabela (chaves existem no código, placeholders e crases idênticos, sem valores vazios, f-strings casam em tempo de execução).
 - `CHANGES-FORK.md`: este arquivo.
+
+### Saída em português sem ideogramas nem termos soltos em inglês (segunda leva)
+
+- `rea_video/locale/pt_from_zh.json`: tabela zh para pt das palavras de opção que o leitor de imagem responde em chinês (tamanho de plano, ângulo, movimento, suporte, lente, velocidade, local, dia/noite, qualidade e temperatura da luz, formato do vídeo, gradação, emoção, tipos de texto). Consultada por `i18n.pt_zh()` quando o texto tem ideograma.
+- `rea_video/i18n.py`: `pt_zh()`, `ptify()` (zh e vocabulário de cinema em inglês para pt), `ptify_tree()`, `ptify_display()`, `ptify_html()`, `pt_zh_text()`. `finalize` aplica `ptify_display` ao que é mostrado (summary, aspects, plano de filmagem), sem mexer nos prompts de geração nem nas respostas brutas do modelo.
+- `rea_video/aspects/vocab.py`: `show()` devolve português em `pt` (antes caía em inglês); `canon()` entende palavras em pt; `pt_words()`.
+- `rea_video/report.py`, `rea_video/videomd.py`: `report.md`, `report.html` e `VIDEO.md` passam pelo mesmo filtro (no `VIDEO.md` só o chinês é traduzido, para não alterar os prompts em inglês).
+- `rea_video/cli.py`: `summary` mostra o rótulo humano ao lado do código (`ai_video (vídeo gerado por IA)`); novo subcomando `rerender`.
+- `rea_video/vlm.py`, `rea_video/review.py`: com `--lang pt`, o modelo é instruído a escrever descrições livres em português do Brasil; esquema, chaves, enums e prompts de geração continuam em inglês.
+- `rea_video/locale/pt.json`: "live action" virou "filmagem real"; termos de cinema em PT-BR (plano geral, close, plano detalhe, na altura dos olhos, plongée, contra-plongée, afastamento/aproximação de câmera, panorâmica, travelling, estabilizador).
+- `scripts/check_i18n_pt.py --breakdown <pasta|breakdown.json>`: falha se houver ideograma no summary, na saída de `summary`, em `report.md`, `report.html`, `VIDEO.md` ou `video/`.
+- Limite: descrições livres já gravadas num `breakdown.json` antigo (personagens, cenas) continuam no idioma em que o modelo as escreveu; só análises novas com `--lang pt` saem em português.
+
+### Fichas de imagem por plano (pixelforense)
+
+- `rea_video/fichas.py` e subcomando `videoforense fichas <pasta> [--ficha-visual] [--quadro first|last]`: chama o `pixelforense` (via `PIXELFORENSE_BIN` ou PATH) em `meta`, `cores`, `hash` e `ia` sobre o quadro-chave de cada plano e grava `fichas/<plano>.json` + `fichas/indice.json`. `--ficha-visual` roda `pixelforense ficha --motor api` só se `PIXELFORENSE_API_URL` e `PIXELFORENSE_MODEL` estiverem definidos.
 
 ### Arquivos modificados
 
