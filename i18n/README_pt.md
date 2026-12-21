@@ -1,3 +1,5 @@
+> **Fork videoforense**: este repositório é um fork do [rea-video](https://github.com/JuneYaooo/rea-video) (Apache-2.0) com relatório e CLI em português do Brasil por padrão e o comando `videoforense`. Instalação e detalhes no [README principal](../README.md) e em [`CHANGES-FORK.md`](../CHANGES-FORK.md). O texto abaixo é a tradução do README original.
+
 <div align="center">
 
 <picture>

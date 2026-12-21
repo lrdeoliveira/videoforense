@@ -14,7 +14,7 @@ from pathlib import Path
 from .readings import shot_description, shot_overlay_text
 from . import aspects, entities, narrative, performance, playbook
 from .classify import LABEL_ZH, mix_text
-from .i18n import LangDict, T, join, lang, semi, shot_ids
+from .i18n import LangDict, T, html_lang, join, lang, semi, shot_ids
 from .packaging import cue_rows, layer_name, anchor_text
 from .production import report_md as production_md
 from .plan import shot_prompts
@@ -1444,7 +1444,7 @@ _CSP = "script-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none';
 def html_report(b: dict) -> str:
     body = _md_to_html(markdown(b, credit=False, html_marks=True).split("\n"), b)
     tagline = T("视频逆向拆解报告", "Video breakdown report")
-    return (f"<!doctype html><html lang=\"{lang()}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+    return (f"<!doctype html><html lang=\"{html_lang()}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             f"<meta http-equiv=\"Content-Security-Policy\" content=\"{_CSP}\">"
             f"<meta name=\"generator\" content=\"REA-VIDEO\"><title>{T('拆解：', 'Breakdown: ')}{html.escape(b['source']['filename'])} · REA-VIDEO</title><style>{_CSS}</style></head><body>"
             f"<div class='wm' aria-hidden='true'></div><div class='brand'><a class='logo' href='{PROJECT_URL}'><i></i>REA-VIDEO</a><span>{tagline}</span>"

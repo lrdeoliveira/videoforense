@@ -33,12 +33,13 @@ dev = ["pytest>=7", "jsonschema>=4"]
 
 [project.scripts]
 rea-video = "rea_video.cli:main"
+videoforense = "rea_video.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["rea_video*"]
 
 [tool.setuptools.package-data]
-rea_video = ["capabilities/*.yaml", "capabilities/*.json", "capabilities/*.md", "capabilities/models/*.yaml"]
+rea_video = ["capabilities/*.yaml", "capabilities/*.json", "capabilities/*.md", "capabilities/models/*.yaml", "locale/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

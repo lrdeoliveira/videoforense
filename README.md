@@ -1,3 +1,29 @@
+# videoforense
+
+**videoforense** é um fork do [rea-video](https://github.com/JuneYaooo/rea-video), de JuneYaooo (licença Apache-2.0, `LICENSE` e `NOTICE` mantidos). Ele desmonta um vídeo plano a plano: o que foi filmado, gerado por IA ou renderizado em código, como a câmera, a luz, a trilha e as legendas foram feitas, e como refazer. Todo o crédito pela ferramenta é do autor original; o conteúdo original do README segue logo abaixo.
+
+**O que muda neste fork**
+
+- **Português do Brasil por padrão**: relatório (`report.md`, `report.html`, `VIDEO.md`, `summary`) e ajuda da CLI saem em PT-BR. `zh` e `en` continuam disponíveis com `--lang zh` / `--lang en` (ou `rea-video prefs lang en`).
+- **Comando `videoforense`** como alias de `rea-video` (os dois funcionam).
+- A tradução fica isolada em `rea_video/locale/pt.json` (texto em inglês para português), sem renomear pacote nem módulos, para continuar fácil de sincronizar com o upstream. Detalhes em [`CHANGES-FORK.md`](CHANGES-FORK.md).
+
+**Instalar e usar**
+
+```bash
+# precisa de Python >= 3.10 e ffmpeg (macOS: brew install ffmpeg)
+git clone https://github.com/lrdeoliveira/videoforense && cd videoforense
+python3 -m venv .venv && .venv/bin/pip install -e ".[ocr]"   # ".[ocr,asr]" adiciona reconhecimento de fala local
+
+.venv/bin/videoforense --help                                   # ajuda em português
+.venv/bin/videoforense decompose meu-video.mp4 -o saida/meu-video   # decupagem (sem --vlm: só medições)
+.venv/bin/videoforense summary saida/meu-video/breakdown.json       # resumo no terminal
+```
+
+O relatório fica em `saida/meu-video/report.md` e `report.html`. Para um julgamento melhor de cada plano, use `--vlm` com um modelo de visão configurado (veja a documentação abaixo e em `docs/`). Para manter a tradução em dia: `python3 scripts/extract_i18n.py` mostra o que falta e `python3 scripts/check_i18n_pt.py` valida a tabela.
+
+---
+
 <div align="center">
 
 <picture>

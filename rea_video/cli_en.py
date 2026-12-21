@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 
-from .i18n import ui_lang
+from .i18n import tr_ui, ui_lang
 
 _CAPSULE_ROOT = "capsule-cinema repo; defaults to $CAPSULE_CINEMA_ROOT, prefs capsule_root, then ~/code/github/capsule-cinema"
 _OUT_DIR = "decompose output directory"
@@ -13,7 +13,7 @@ HELP = {
     "": "Reverse-engineer a video shot by shot: live action / AI-generated / code-rendered / mixed, with a remake plan",
     "verbose": "print debug logs and full tracebacks on error",
     "env_file": "extra .env file (for example capsule-cinema/.env, for VLM settings)",
-    "root_lang": "language of CLI help and messages: zh (default) / en; with decompose or apply-review it also sets the report language",
+    "root_lang": "language of CLI help and messages: pt (default, Brazilian Portuguese) / en / zh; with decompose or apply-review it also sets the report language",
 
     "decompose": "break down a video",
     "decompose.video": "input video file",
@@ -25,7 +25,7 @@ HELP = {
     "decompose.no_ocr": "skip OCR (also skips the caption and text timelines, leaving sticker detection only)",
     "decompose.ocr_lang": "caption language: zh Chinese and English (default), en English only, ja Japanese, ko Korean (the last three download a model on first use); set a default with prefs ocr_lang",
     "decompose.no_packaging": "skip the edit packaging layer (caption timeline, styled text, stickers / GIFs, sound-effect sync); saves about 30-50 s per minute of video",
-    "decompose.lang": "language of the report, verdict and VLM descriptions: zh (default) / en; follow the language of the request, or set a default with prefs lang",
+    "decompose.lang": "language of the report, verdict and VLM descriptions: pt (default, Brazilian Portuguese) / en / zh; follow the language of the request, or set a default with prefs lang",
     "decompose.max_vlm_shots": "maximum VLM calls (default 60); with more shots, the least certain go first and the rest use measured evidence only",
     "decompose.engine": "video model to plan the remake for (an id from rea-video models); defaults to prefs engine, then minimax-h3",
     "decompose.meta": 'platform metadata JSON, for example {"aigc": true, "music": {"title": "xx", "author": "yy", "is_original": false, "popular": true}}',
@@ -181,15 +181,42 @@ def localize(parser: argparse.ArgumentParser, labels: str = "") -> None:
     """Swap the parser's help text for English when the CLI language is English."""
     if ui_lang() != "en":
         return
-    parser.description = HELP[""]
+    parser.description = tr_ui(HELP[""])
     for action in parser._actions:
         if isinstance(action, argparse._SubParsersAction):
             for row in action._choices_actions:
-                row.help = HELP.get(row.dest, row.help)
+                row.help = tr_ui(HELP[row.dest]) if row.dest in HELP else row.help
             for name, sub in action.choices.items():
                 for arg in sub._actions:
                     text = HELP.get(f"{name}.{arg.dest}")
                     if text and arg.help != argparse.SUPPRESS:
-                        arg.help = text.replace("{labels}", labels)
+                        arg.help = tr_ui(text).replace("{labels}", labels)
         elif action.dest in HELP and action.help != argparse.SUPPRESS:
-            action.help = HELP[action.dest]
+            action.help = tr_ui(HELP[action.dest])
+
+
+_ARGPARSE_PT = {
+    "usage: ": "uso: ",
+    "positional arguments": "argumentos posicionais",
+    "options": "opções",
+    "optional arguments": "opções",
+    "show this help message and exit": "mostra esta ajuda e sai",
+    "the following arguments are required: %s": "os seguintes argumentos são obrigatórios: %s",
+    "expected one argument": "esperava um argumento",
+    "unrecognized arguments: %s": "argumentos não reconhecidos: %s",
+    "invalid choice: %(value)r (choose from %(choices)s)": "escolha inválida: %(value)r (opções: %(choices)s)",
+    "invalid choice: %(value)r (choose from %(choices)s)": "escolha inválida: %(value)r (opções: %(choices)s)",
+    "argument %(argument_name)s: %(message)s": "argumento %(argument_name)s: %(message)s",
+}
+
+
+def argparse_pt() -> None:
+    """argparse's own fixed strings (usage:, options, ...) in pt-BR."""
+    import argparse as _ap
+
+    _orig = _ap._
+
+    def _pt(text):
+        return _ARGPARSE_PT.get(text) or _orig(text)
+
+    _ap._ = _pt

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from .util import ASR_LANGS, LOG, OCR_LANGS, load_env_files, read_json, setup_logging, read_image, write_json
-from .i18n import LANGS, T, U, set_lang, set_ui_lang
+from .i18n import DEFAULT_LANG, LANGS, T, U, lang_arg, real_ui_lang, set_lang, set_ui_lang, tr_ui
 from .classify import LABELS
 from .vlm import vlm_note
 
@@ -97,7 +97,7 @@ def cmd_decompose(args) -> int:
     if use_vlm:
         _check_vlm_config()
     stems = not args.no_stems and pref("stems", "on") == "on"
-    lang = args.lang or pref("lang", "zh")
+    lang = lang_arg(args.lang or pref("lang", DEFAULT_LANG))
     if lang not in LANGS:
         raise SystemExit(U(f"错误：不支持的报告语言 {lang}（可选：{', '.join(LANGS)}）", f"error: unsupported report language {lang} (choose from: {', '.join(LANGS)})"))
     b = decompose(args.video, out, use_vlm=use_vlm, whole_vlm=not args.no_whole, ocr=not args.no_ocr,
@@ -967,8 +967,9 @@ def cmd_prefs(args) -> int:
         print(U(f"错误：{e}", f"error: {e}"), file=sys.stderr)
         return 2
     prefs = load_prefs()
-    set_ui_lang(prefs.get("lang") if args.key == "lang" else ui_lang())  # `prefs lang en` answers in English right away
+    set_ui_lang(prefs.get("lang") if args.key == "lang" else real_ui_lang())  # `prefs lang en` answers in English right away
     for k, desc in (PREF_KEYS_EN if ui_lang() == "en" else PREF_KEYS).items():
+        desc = tr_ui(desc) if ui_lang() == "en" else desc
         print(f"{k:<9} = {prefs.get(k, U('（未设置）', '(not set)'))}    # {desc}")
     for i, n in enumerate(prefs.get("notes", []), 1):
         print(U(f"说明 {i}: {n}", f"Note {i}: {n}"))
@@ -1017,12 +1018,15 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
             stream.reconfigure(encoding="utf-8", errors="replace")
-    set_ui_lang(_cli_lang(argv))
-    ap = argparse.ArgumentParser(prog="rea-video", description="逆向拆解视频：逐镜头判断实拍 / AI 生成 / 代码渲染 / 混合，并生成复刻方案")
+    if set_ui_lang(_cli_lang(argv)) == "pt":
+        from .cli_en import argparse_pt
+
+        argparse_pt()
+    ap = argparse.ArgumentParser(prog="videoforense" if os.path.basename(sys.argv[0]).startswith("videoforense") else "rea-video", description="逆向拆解视频：逐镜头判断实拍 / AI 生成 / 代码渲染 / 混合，并生成复刻方案")
     ap.add_argument("-v", "--verbose", action="store_true", help="输出调试日志与完整异常堆栈")
     ap.add_argument("--env-file", help="额外的 .env（例如 capsule-cinema/.env，用于 VLM 配置）")
-    ap.add_argument("--lang", dest="root_lang", choices=LANGS, default=argparse.SUPPRESS,
-                    help="命令行帮助和提示的语言：zh（默认）/ en；用在 decompose、apply-review 上时也决定报告语言")
+    ap.add_argument("--lang", dest="root_lang", type=lang_arg, choices=LANGS, default=argparse.SUPPRESS,
+                    help="命令行帮助和提示的语言：pt（默认，巴西葡萄牙语）/ en / zh；用在 decompose、apply-review 上时也决定报告语言")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     d = sub.add_parser("decompose", help="拆解一条视频")
@@ -1034,7 +1038,7 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--no-ocr", action="store_true", help="不做 OCR（字幕/花字时间轴也会跳过，只剩贴纸检测）")
     d.add_argument("--ocr-lang", choices=OCR_LANGS, help="字幕/花字的语言：zh 中英（默认）、en 纯英文、ja 日文、ko 韩文（后三种首次使用自动下载识别模型）；也可用 prefs ocr_lang 设成默认")
     d.add_argument("--no-packaging", action="store_true", help="跳过剪辑包装层（整片字幕时间轴、花字、贴纸/动图、音效卡点）；省掉约每分钟 30–50 秒")
-    d.add_argument("--lang", choices=LANGS, help="报告、结论和 VLM 描述的语言：zh（默认）/ en；按用户提问的语言选，也可用 prefs lang 设成默认")
+    d.add_argument("--lang", type=lang_arg, choices=LANGS, help="报告、结论和 VLM 描述的语言：pt（默认，巴西葡萄牙语）/ en / zh；按用户提问的语言选，也可用 prefs lang 设成默认")
     d.add_argument("--workers", type=int, default=6, help="同时看画面的模型调用数")
     d.add_argument("--max-vlm-shots", type=int, default=60, help="最多发给 VLM 的调用数（默认 60；镜头更多时优先看最拿不准的，其余只靠确定性取证）")
     d.add_argument("--engine", help="复刻方案按哪个视频模型规划（rea-video models 列出的 id；默认 prefs 里的 engine，否则 minimax-h3）")
@@ -1209,7 +1213,7 @@ def main(argv: list[str] | None = None) -> int:
     ar.add_argument("out_dir")
     ar.add_argument("answers", nargs="?", help="答案文件（默认 <out_dir>/review_answers.json）")
     ar.add_argument("--by", help="复核者名字（写进报告）")
-    ar.add_argument("--lang", choices=LANGS, help="在这一步换报告语言：结论、证据和报告文字重新生成，VLM 已写好的描述和提示词保持原语言")
+    ar.add_argument("--lang", type=lang_arg, choices=LANGS, help="在这一步换报告语言：结论、证据和报告文字重新生成，VLM 已写好的描述和提示词保持原语言")
     ar.set_defaults(func=cmd_apply_review)
 
     co = sub.add_parser("correct", help="用户指出判错：改正这条视频的结论，并记入记忆（以后同类镜头会提示复核）")
@@ -1254,7 +1258,7 @@ def main(argv: list[str] | None = None) -> int:
     for sp in sub.choices.values():  # also accept `rea-video decompose x.mp4 --env-file ...` and `<cmd> --lang en`
         sp.add_argument("--env-file", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
         if not any("--lang" in a.option_strings for a in sp._actions):
-            sp.add_argument("--lang", choices=LANGS, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+            sp.add_argument("--lang", type=lang_arg, choices=LANGS, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
 
     from .cli_en import localize
 
