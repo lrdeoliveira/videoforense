@@ -39,6 +39,38 @@ Vídeo: reportagem da Voice of America, domínio público, [Wikimedia Commons](h
 | Paleta por plano (pixelforense) | 1: `#191717` `#1d382d` `#1b264e` `#534f4f` `#edeae1` · 2: `#121110` `#483d3d` `#847170` `#c4bbbf` `#f9f34d` · 3: `#265748` `#2e634e` `#20463b` `#342626` `#e5f7f7` · 4: `#0f1219` `#253459` `#493a3a` `#3170b4` `#717c94` |
 | Sinais de IA da imagem (pixelforense, por plano) | 10/100 nos 4 quadros, "poucos ou nenhum sinal nos metadados" (triagem, não prova) |
 
+### Metadados do arquivo
+
+`videoforense metadados docs/exemplo/video.mp4` (só ffprobe, sem modelo; o `decompose` grava o mesmo em `metadados.json`):
+
+| | |
+|---|---|
+| Arquivo | `video.mp4`, 833.461 bytes, sha256 `1c45c9c8…ff2247` |
+| Contêiner | MP4 (`isom`; compatíveis `iso2`, `avc1`, `mp41`), 10,811 s, 617 kb/s, 2 faixas |
+| Vídeo | H.264 High, nível 3.0, `yuv420p` 8 bits, 640 x 360 (SAR 1:1, DAR 16:9), 29,97 fps constante, 324 quadros, 559 kb/s, cor `bt470bg` faixa `tv`, sem HDR, sem rotação |
+| Áudio | AAC LC, 44,1 kHz, mono, 48 kb/s |
+| Aparelho, data, GPS | não constam (sem fabricante/modelo, sem data de criação, sem localização) |
+| Encoder | `Lavf63.16.100` (contêiner) e `Lavc63.24.100 libx264` (faixa de vídeo) |
+| C2PA | ausente |
+| Sinais de edição | encoder do ffmpeg, `handler_name` genérico (`VideoHandler`/`SoundHandler`) e sem data: arquivo remontado pelo ffmpeg, re-encode provável |
+| Sinais de IA | nenhum nos metadados; a ausência de dados de câmera não prova geração por IA |
+
+Os sinais de privacidade, edição e IA são **indícios, nunca prova**: plataformas, mensageiros e exportadores também reescrevem e apagam metadados. Trecho do JSON ([`metadados.json`](docs/exemplo/metadados.json), completo):
+
+```json
+{
+  "arquivo": {"nome": "video.mp4", "tamanho_bytes": 833461, "sha256": "1c45c9c8a1f85a1a…", "md5": "b9d7ac9d683430417041d491c03c7ec5"},
+  "conteiner": {"formato": "mov,mp4,m4a,3gp,3g2,mj2", "duracao_s": 10.811, "taxa_bits": 616761, "marca_principal": "isom",
+                "normalizado": {"data_criacao": null, "encoder": "Lavf63.16.100", "fabricante": null, "modelo": null, "gps": null}},
+  "video": [{"codec": "h264", "perfil": "High", "pix_fmt": "yuv420p", "largura": 640, "altura": 360, "rotacao_graus": 0,
+             "fps_real": 29.97, "fps_variavel_provavel": false, "quadros": 324,
+             "cor": {"espaco": "bt470bg", "faixa": "tv"}, "hdr": {"e_hdr": false, "tipo": null}}],
+  "audio": [{"codec": "aac", "perfil": "LC", "taxa_amostragem_hz": 44100, "canais": 1, "layout": "mono"}],
+  "ia": {"c2pa": {"status": "ausente"}},
+  "sinais": {"privacidade": [], "edicao": ["Software de edição/exportação registrado: 'Lavf63.16.100' (casa com Lavf).", "…"], "gps_presente": false}
+}
+```
+
 Limite visível no exemplo: a leitura de luz por estatística errou o plano 1 ("ambiente noturno"; o plano é diurno) e o suporte de câmera dos planos 1 a 3 ("tripé") não bate com uma reportagem na mão. A conferência pelos quadros existe para isso.
 
 Trecho do `summary`:
@@ -52,7 +84,7 @@ Edição: 16.6 cortes por minuto, plano médio de 2.7s em filmagem real; 4 monta
 Personagem E Menino entrevistado | Criança de cerca de 8-10 anos, gorro de lã azul-turquesa com o logo 'XLVIII', faixas pintadas sob os olhos...
 ```
 
-Arquivos completos em [`docs/exemplo/`](docs/exemplo): [`summary.txt`](docs/exemplo/summary.txt) e [`fichas-indice.json`](docs/exemplo/fichas-indice.json) (o `report.md` completo tem 49 KB e fica de fora).
+Arquivos completos em [`docs/exemplo/`](docs/exemplo): [`summary.txt`](docs/exemplo/summary.txt), [`metadados.json`](docs/exemplo/metadados.json) e [`fichas-indice.json`](docs/exemplo/fichas-indice.json) (o `report.md` completo tem 49 KB e fica de fora).
 
 ## Instalar
 
@@ -71,6 +103,7 @@ videoforense decompose meu-video.mp4 -o saida/meu-video --lang pt     # só medi
 videoforense decompose meu-video.mp4 -o saida/meu-video --vlm         # com leitura dos quadros (recomendado)
 videoforense summary saida/meu-video/breakdown.json                   # resumo no terminal
 videoforense rerender saida/meu-video --lang pt                       # refaz veredito e relatórios sem decodificar nem chamar modelo
+videoforense metadados meu-video.mp4 [-o meta.json] [--exiftool]      # metadados do arquivo: aparelho, data, GPS, cor/HDR, C2PA, sinais de edição/IA
 videoforense fichas saida/meu-video                                   # uma ficha de imagem por plano (pixelforense)
 videoforense review saida/meu-video                                   # agente olha os quadros...
 videoforense apply-review saida/meu-video --by <nome>                 # ...e a resposta entra no veredito
@@ -89,6 +122,7 @@ O relatório fica em `saida/meu-video/report.md` e `report.html`.
 - **Português do Brasil por padrão**: relatório, `summary` e ajuda da CLI saem em PT-BR; `zh` e `en` seguem com `--lang`. Opções que o leitor responde em chinês ou inglês (tamanho de plano, ângulo, movimento, hora do dia, emoção) também saem em português. A tradução fica isolada em `rea_video/locale/pt.json` e `pt_from_zh.json`, sem renomear pacote nem módulos.
 - **Quando só há estatística de pixel, quem viu os quadros decide.** Se o leitor de imagem vê filmagem real com confiança de pelo menos 60% e as ferramentas só têm estatística de pixel (sem rótulo AIGC/C2PA, sem gerador nos metadados, sem cadência de quadros medida), o veredito segue o leitor e as ferramentas viram "segundo colocado"; o plano continua marcado como "contestado" para revisão. Com evidência dura, o comportamento original continua. Antes, filmagem real saía como "render 3D" ou "render de código".
 - **`videoforense fichas <pasta>`**: uma ficha por plano feita pelo [pixelforense](https://github.com/lrdeoliveira/pixelforense) (paleta hex, brilho, contraste, temperatura, pHash, sinais de IA da imagem). `--ficha-visual` e `--quadro last` são opcionais. O binário vem de `PIXELFORENSE_BIN` ou do PATH.
+- **`videoforense metadados <vídeo>`**: tudo o que o arquivo guarda sobre si (ffprobe): contêiner e marcas, tags brutas e normalizadas (data, encoder, aparelho, software, GPS em decimal), uma ficha por faixa de vídeo (perfil, cor, HDR/Dolby Vision, rotação, fps real x médio, quadros), de áudio, legendas, timecode e capítulos, hashes, caixa/credencial C2PA (com `pip install ".[c2pa]"`; sem a biblioteca sai "não verificado") e sinais de privacidade, edição e IA. `--exiftool` mescla `exiftool -j -G -n` se o binário existir. O `decompose` e o `rerender` gravam `metadados.json` na pasta e o relatório ganha a seção "Metadados do arquivo". Irmão do `meta` do pixelforense.
 - **`videoforense rerender <pasta>`**: refaz análises antigas com as regras atuais, sem modelo.
 - **Comando `videoforense`** como alias de `rea-video` (os dois funcionam).
 

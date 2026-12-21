@@ -1095,6 +1095,11 @@ def _appendix_md(b: dict) -> list[str]:
     for r in b["shots"]:
         title = f"#{r['index']} {fmt_time(r['start'])}–{fmt_time(r['end'])} · {r['verdict']}"
         L += [f'<details class="ref"><summary>{html.escape(title)}</summary>', ""] + _shot_detail_md(r) + ["", "</details>", ""]
+    if b.get("metadados"):  # fork: resumo de metadados.json (detalhe completo: `videoforense metadados`)
+        from .metadados import linhas_resumo
+
+        L += [T("### 文件元数据", "### File metadata"), ""] + linhas_resumo(b["metadados"]) + [
+            T("- 完整内容在 `metadados.json`；这些是线索，不是证明。", "- Full content in `metadados.json`; these are clues, not proof."), ""]
     prov = b.get("provenance", {})
     if prov.get("hints") or prov.get("encoder"):
         L += [T("### 元数据线索", "### Metadata clues"), ""]

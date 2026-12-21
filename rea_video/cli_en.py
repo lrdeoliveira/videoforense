@@ -46,6 +46,11 @@ HELP = {
     "probe.video": "input video file",
     "probe.tags": "include raw container and stream tags",
 
+    "metadados": "every metadata field the video file stores (ffprobe): container, tracks, device, GPS, colour/HDR, and privacy / editing / AI clues",
+    "metadados.video": "input video file",
+    "metadados.out": "write the full JSON to this file (without -o, prints a short table)",
+    "metadados.exiftool": "merge the raw output of exiftool -j -G -n (if the binary exists)",
+
     "eval": "measure breakdown accuracy on a labeled sample set",
     "eval.labels": "labels.yaml",
     "eval.out": "evaluation output directory (default: out/eval)",

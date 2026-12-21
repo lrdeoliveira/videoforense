@@ -1,0 +1,145 @@
+{
+  "arquivo": {
+    "nome": "video.mp4",
+    "tamanho_bytes": 833461,
+    "sha256": "1c45c9c8a1f85a1a5b2b5f51af703a01197ec5fdc2472b12dbd4657755ff2247",
+    "md5": "b9d7ac9d683430417041d491c03c7ec5"
+  },
+  "conteiner": {
+    "formato": "mov,mp4,m4a,3gp,3g2,mj2",
+    "formato_longo": "QuickTime / MOV",
+    "duracao_s": 10.811,
+    "taxa_bits": 616761,
+    "n_faixas": 2,
+    "marca_principal": "isom",
+    "versao_menor": "512",
+    "marcas_compativeis": [
+      "isom",
+      "iso2",
+      "avc1",
+      "mp41"
+    ],
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41",
+      "encoder": "Lavf63.16.100"
+    },
+    "normalizado": {
+      "data_criacao": null,
+      "encoder": "Lavf63.16.100",
+      "fabricante": null,
+      "modelo": null,
+      "software": null,
+      "gps": null,
+      "titulo": null,
+      "comentario": null,
+      "descricao": null,
+      "copyright": null,
+      "artista": null
+    }
+  },
+  "video": [
+    {
+      "indice": 0,
+      "codec": "h264",
+      "codec_longo": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+      "perfil": "High",
+      "nivel": 30,
+      "pix_fmt": "yuv420p",
+      "bits_por_canal": 8,
+      "largura": 640,
+      "altura": 360,
+      "sar": "1:1",
+      "dar": "16:9",
+      "rotacao_graus": 0,
+      "tamanho_exibido": "640x360",
+      "fps_real": 29.97,
+      "fps_medio": 29.97,
+      "fps_variavel_provavel": false,
+      "duracao_s": 10.811,
+      "taxa_bits": 558739,
+      "quadros": 324,
+      "quadros_estimado": null,
+      "cor": {
+        "espaco": "bt470bg",
+        "primarias": null,
+        "transferencia": null,
+        "faixa": "tv",
+        "chroma": "left"
+      },
+      "hdr": {
+        "e_hdr": false,
+        "tipo": null
+      },
+      "entrelacado": null,
+      "marca_codec": "avc1",
+      "tags": {
+        "language": "und",
+        "handler_name": "VideoHandler",
+        "encoder": "Lavc63.24.100 libx264"
+      }
+    }
+  ],
+  "audio": [
+    {
+      "indice": 1,
+      "codec": "aac",
+      "perfil": "LC",
+      "taxa_amostragem_hz": 44100,
+      "canais": 1,
+      "layout": "mono",
+      "taxa_bits": 48130,
+      "bits_por_amostra": null,
+      "duracao_s": 10.8,
+      "idioma": null,
+      "tags": {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    }
+  ],
+  "outras_faixas": [],
+  "timecode_inicial": null,
+  "capitulos": [],
+  "caixas_topo": [
+    {
+      "tipo": "ftyp",
+      "tamanho": 32
+    },
+    {
+      "tipo": "moov",
+      "tamanho": 13123
+    },
+    {
+      "tipo": "free",
+      "tamanho": 8
+    },
+    {
+      "tipo": "mdat",
+      "tamanho": 820298
+    }
+  ],
+  "ia": {
+    "c2pa": {
+      "caixa_c2pa_no_mp4": false,
+      "status": "ausente",
+      "motivo": "nenhum manifesto C2PA no arquivo"
+    },
+    "assinaturas": {},
+    "rotulo_aigc": null
+  },
+  "sinais": {
+    "aviso": "Sinais de privacidade, edição e IA são INDÍCIOS, nunca prova: plataformas, mensageiros e exportadores também reescrevem e apagam metadados.",
+    "privacidade": [],
+    "edicao": [
+      "Software de edição/exportação registrado: 'Lavf63.16.100' (casa com Lavf).",
+      "handler_name genérico (VideoHandler/SoundHandler) e sem aparelho: típico de arquivo remontado pelo ffmpeg, re-encode provável.",
+      "Sem data de criação: comum em arquivos reexportados ou que passaram por plataforma."
+    ],
+    "ia": [
+      "Sem aparelho nem data: ausência de metadados de câmera não prova geração por IA (plataformas apagam isso)."
+    ],
+    "gps_presente": false
+  }
+}

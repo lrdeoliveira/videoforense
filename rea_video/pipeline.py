@@ -1509,6 +1509,11 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
     plan_a = breakdown.get("audio_plan") or {}
     cut_sfx(fx if has_effects_stem else src_path, plan_a.get("sfx_merged", []), out,
             groups=[g for g in plan_a["sfx_groups"] if not g.get("in_scene")] if "sfx_groups" in plan_a else None)
+    from . import metadados  # fork: metadados.json da pasta (só ffprobe); o resumo curto vai para o relatório / summary / VIDEO.md
+
+    md = metadados.para_pasta(breakdown, out)
+    if md:
+        breakdown["metadados"] = md
     ptify_display(breakdown)  # pt: option words an image reader answered with (Chinese / English) shown in Portuguese
     write_json(out / "breakdown.json", breakdown, compact=True)
     write_reports(breakdown, out)

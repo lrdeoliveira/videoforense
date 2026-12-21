@@ -461,6 +461,10 @@ def _overview(b: dict, files: list[tuple[str, str, str, int]]) -> str:
     L = [f"# {b['source']['filename']}", "", T("**结论**（推断）：{v}", "**Verdict** (inferred): {v}", v=s["verdict"])]
     if story_sum:
         L.append(T("**讲什么**：{s}", "**What it says**: {s}", s=_one_line(story_sum, 200)))
+    if b.get("metadados"):  # fork: uma linha de metadados.json
+        from .metadados import resumo_linha
+
+        L.append(T("**文件元数据**：{m}", "**File metadata**: {m}", m=resumo_linha(b["metadados"])))
     steps = narrative.beats(b)
     if steps:
         L.append(T("**叙事线**：", "**Narrative**: ") + " → ".join(

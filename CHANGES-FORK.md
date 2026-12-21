@@ -29,6 +29,13 @@ Português do Brasil (`pt`) virou o idioma padrão do relatório e da CLI, mante
 
 - `rea_video/fichas.py` e subcomando `videoforense fichas <pasta> [--ficha-visual] [--quadro first|last]`: chama o `pixelforense` (via `PIXELFORENSE_BIN` ou PATH) em `meta`, `cores`, `hash` e `ia` sobre o quadro-chave de cada plano e grava `fichas/<plano>.json` + `fichas/indice.json`. `--ficha-visual` roda `pixelforense ficha --motor api` só se `PIXELFORENSE_API_URL` e `PIXELFORENSE_MODEL` estiverem definidos.
 
+### Metadados do arquivo de vídeo (`metadados`)
+
+- `rea_video/metadados.py` e subcomando `videoforense metadados <vídeo> [-o arquivo.json] [--exiftool]`: `ffprobe -show_format -show_streams -show_chapters` organizado em JSON: arquivo (nome, tamanho, sha256, md5); contêiner (formato, duração, taxa de bits, marcas, todas as tags brutas e campos normalizados: data de criação, encoder, fabricante, modelo, software, GPS ISO 6709 em decimal, título/comentário/descrição/copyright/artista); faixas de vídeo (codec, perfil, nível, pix_fmt, bits por canal, SAR/DAR, rotação por tag `rotate` ou matriz, fps real x médio e VFR provável, quadros, cor, HDR PQ/HLG/Dolby Vision com mastering e CLL, tags); faixas de áudio; legendas/dados; timecode; capítulos; caixas de topo do MP4 (caixa `uuid` C2PA). Sinais de privacidade, edição e IA são indícios, nunca prova; as assinaturas de gerador/editor/plataforma reaproveitam `probe.provenance`. C2PA lido com `c2pa-python` (extra `[c2pa]` no `pyproject.toml`); sem a biblioteca, "não verificado". `--exiftool` mescla `exiftool -j -G -n` numa chave separada. Sem `-o`, imprime uma tabela curta.
+- `rea_video/pipeline.py` (`finalize`): grava `metadados.json` na pasta de saída (só ffprobe) e guarda o resumo em `breakdown["metadados"]`; no `rerender` reaproveita o arquivo ou, se ele não existir, gera a partir do vídeo de origem (caminho registrado, ou ao lado da pasta de análise).
+- `rea_video/report.py`, `rea_video/videomd.py`, `rea_video/cli.py` (`summary`): seção/linha "Metadados do arquivo" (aparelho, data, encoder, GPS sim/não, rotação, cor/HDR, áudio).
+- `rea_video/cli_en.py`, `rea_video/locale/pt.json` (+58 textos), `docs/exemplo/metadados.json`, README.
+
 ### Arquivos modificados
 
 - `rea_video/i18n.py`: `LANGS = ("pt", "zh", "en")`, padrão `pt`; busca na tabela; `lang()` / `ui_lang()` tratam `pt` como `en`; novos `real_lang()`, `real_ui_lang()`, `html_lang()`, `to_pt()`, `tr_ui()`, `lang_arg()`; aceita `pt`, `pt-br`, `pt_BR`.

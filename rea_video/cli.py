@@ -314,6 +314,22 @@ def cmd_probe(args) -> int:
     return 0
 
 
+def cmd_metadados(args) -> int:
+    """Fork: todos os metadados do arquivo de vídeo (ffprobe), com sinais de privacidade / edição / IA."""
+    from . import metadados
+    from .i18n import set_lang
+
+    set_lang(getattr(args, "root_lang", None))  # textos do JSON e da tabela no idioma de --lang (padrão pt)
+    m = metadados.extrair(args.video, exiftool=args.exiftool)
+    texto = json.dumps(m, ensure_ascii=False, indent=2) + "\n"
+    if args.out:
+        Path(args.out).write_text(texto, encoding="utf-8")
+        print(U(f"metadados gravados em {args.out}", f"metadata written to {args.out}"))
+    else:
+        print("\n".join(metadados.linhas_humanas(m)))
+    return 0
+
+
 def cmd_eval(args) -> int:
     from .evaluate import evaluate
 
@@ -729,6 +745,10 @@ def cmd_summary(args) -> int:
     if vc.get("transcoded"):
         lines.append(T("平台转码: {p}（噪声类证据失效；原生 30fps 无重复帧: {n}）", "Platform transcode: {p} (noise evidence unusable; native 30fps without duplicate frames: {n})",
                        p=join(vc.get("platform", [])), n=vc.get("native30")))
+    if b.get("metadados"):  # fork: uma linha de metadados.json
+        from .metadados import resumo_linha
+
+        lines.append(f"{T('metadados do arquivo', 'File metadata')}: {resumo_linha(b['metadados'])}")
     prov = b.get("provenance", {})
     if prov.get("aigc") or prov.get("hints"):
         lines.append(f"{T('元数据', 'Metadata')}: aigc={prov.get('aigc')} hints={prov.get('hints')}")
@@ -1105,6 +1125,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("video")
     p.add_argument("--tags", action="store_true")
     p.set_defaults(func=cmd_probe)
+
+    me_ = sub.add_parser("metadados", help="todos os metadados do arquivo (ffprobe): contêiner, faixas, aparelho, GPS, cor/HDR, sinais de privacidade, edição e IA")
+    me_.add_argument("video")
+    me_.add_argument("-o", "--out", help="grava o JSON completo neste arquivo (sem -o, imprime uma tabela curta)")
+    me_.add_argument("--exiftool", action="store_true", help="mescla a saída bruta de exiftool -j -G -n (se o binário existir)")
+    me_.set_defaults(func=cmd_metadados)
 
     e = sub.add_parser("eval", help="在带标注的样本集上评测拆解准确率")
     e.add_argument("labels", help="labels.yaml")
