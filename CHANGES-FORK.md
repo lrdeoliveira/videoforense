@@ -54,6 +54,13 @@ Português do Brasil (`pt`) virou o idioma padrão do relatório e da CLI, mante
 - `rea_video/locale/pt.json`: 1 texto novo.
 - `docs/exemplo/`: vídeo de domínio público (Voice of America, ver `CREDITO.md`), storyboard, `summary.txt` e `fichas-indice.json`; o README ganhou a seção Exemplo e foi reescrito.
 
+### O voto do leitor de imagem não se perde mais quando a resposta vem partida
+
+- Problema medido em 15 vídeos de origem conhecida (6 filmagens, 5 de IA, 2 renders 3D, 2 em código): em 13 deles o leitor viu os quadros e votou, mas o voto era jogado fora. Ele fechava o JSON cedo e mandava os prompts num segundo objeto, e `parse_json` guardava só o último, sem `label_probs`. O veredito voltava a depender só da estatística de pixel.
+- `rea_video/vlm.py` (`parse_json`): quando a resposta traz mais de um objeto, o que tem `label_probs` é juntado ao último. Resposta inteira e resposta cortada se comportam como antes.
+- `rea_video/pipeline.py` (`visual_opinion`): se o plano volta sem voto, vale o voto da visão geral (`survey_look`), quando existe.
+- Resultado nos mesmos 15 vídeos, com o leitor ao vivo: de 9 para 14 acertos. O erro que sobrou é um render 3D realista lido como vídeo de IA.
+
 ## Sincronizar com o upstream
 
 `git fetch upstream && git merge upstream/main`. Textos novos em inglês que chegarem ficam em inglês no relatório em `pt` até serem traduzidos: rode `python3 scripts/extract_i18n.py --dump faltando.json`, traduza e mescle com `--merge`; `scripts/check_i18n_pt.py` confirma.

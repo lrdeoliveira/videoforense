@@ -185,11 +185,13 @@ def parse_json(text: str) -> dict:
     text = re.sub(r"<think>[\s\S]*?</think>", "", text or "", flags=re.I).strip()
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
     dec = json.JSONDecoder()
-    found = None
+    found = voted = None
     pos = text.find("{")
     while pos != -1:
         try:
             found, end = dec.raw_decode(text, pos)
+            if isinstance(found, dict) and isinstance(found.get("label_probs"), dict):
+                voted = found
             pos = text.find("{", end)
         except ValueError:
             if re.match(r"\{\s*\"", text[pos:]):
@@ -197,6 +199,8 @@ def parse_json(text: str) -> dict:
             pos = text.find("{", pos + 1)  # a stray brace in the prose
     if found is None:
         raise ValueError("no JSON object in VLM response")
+    if voted is not None and found is not voted and isinstance(found, dict):
+        return {**found, **voted}  # the reader closed the answer too early: the vote is in the first piece, the prompts in the last
     return found
 
 

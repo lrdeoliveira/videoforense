@@ -823,6 +823,9 @@ def visual_opinion(rec: dict) -> dict | None:
     v, a = rec.get("vlm"), rec.get("review")
     if not (v or a):
         return rec.get("survey_look")
+    look = rec.get("survey_look")
+    if v and not a and look and sum((v.get("label_probs") or {}).values()) <= 0:
+        v = {**v, "label_probs": look["label_probs"]}  # the shot answer came back without a vote: the overview's vote stands
     if not (v and a):
         return v or a
     merged = dict(v)
